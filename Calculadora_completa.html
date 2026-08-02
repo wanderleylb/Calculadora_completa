@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Simples</title>
+    <style>
+        /* Seção para estilos CSS (folha de estilo interna) */
+        /* Um asterisco (*) seleciona todos os elementos da página */
+        * {
+            box-sizing: border-box; /* Garante que padding e border não aumentem o tamanho total do elemento */
+            margin: 0;             /* Remove as margens padrão dos elementos */
+            padding: 0;            /* Remove os paddings (espaçamento interno) padrão dos elementos */
+        }
+
+        body {
+            /* Define a fonte principal do texto */
+            font-family: 'Segoe UI', sans-serif;
+            /* Ativa o modelo de layout Flexbox para o corpo */
+            display: flex;
+            /* Centraliza o conteúdo horizontalmente no corpo */
+            justify-content: center;
+            /* Centraliza o conteúdo verticalmente no corpo */
+            align-items: center;
+            /* Garante que o corpo ocupe pelo menos a altura total da tela (viewport height) */
+            min-height: 100vh;
+            /* Define uma cor de fundo cinza claro para o corpo */
+            background-color: #f5f5f5;
+            /* Adiciona um pequeno espaçamento ao redor do conteúdo do corpo */
+            padding: 1rem;
+        }
+
+        .calculator {
+            /* A calculadora ocupa toda a largura disponível do seu container pai */
+            width: 100%;
+            /* Define uma largura máxima para a calculadora em telas maiores */
+            max-width: 320px;
+            /* Fundo branco para o container da calculadora */
+            background-color: #fff;
+            /* Arredonda os cantos da calculadora */
+            border-radius: 10px;
+            /* Adiciona um espaçamento interno maior dentro da calculadora */
+            padding: 1.5rem;
+            /* Adiciona uma sombra suave para dar um efeito de elevação */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        #display {
+            /* O display ocupa toda a largura do container da calculadora */
+            width: 100%;
+            /* Espaçamento interno dentro da área de display */
+            padding: 1rem;
+            /* Adiciona um espaço abaixo da área de display */
+            margin-bottom: 1rem;
+            /* Tamanho da fonte do texto no display */
+            font-size: 1.8rem;
+            /* Alinha o texto para a direita no display */
+            text-align: right;
+            /* Borda cinza clara ao redor do display */
+            border: 1px solid #e0e0e0;
+            /* Arredonda os cantos do display */
+            border-radius: 5px;
+            /* Cor de fundo levemente acinzentada para o display */
+            background-color: #f9f9f9;
+            /* Permite rolagem horizontal se o conteúdo do display for muito longo */
+            overflow-x: auto;
+        }
+
+        .buttons {
+            /* Ativa o modelo de layout Grid para os botões */
+            display: grid;
+            /* Cria 4 colunas de igual largura */
+            grid-template-columns: repeat(4, 1fr);
+            /* Espaçamento entre as células da grade (botões) */
+            gap: 0.75rem;
+        }
+
+        button {
+            /* Espaçamento interno dentro dos botões */
+            padding: 1rem;
+            /* Tamanho da fonte do texto nos botões */
+            font-size: 1.2rem;
+            /* Remove a borda padrão dos botões */
+            border: none;
+            /* Arredonda os cantos dos botões */
+            border-radius: 5px;
+            /* Muda o cursor para uma mãozinha ao passar o mouse, indicando que é clicável */
+            cursor: pointer;
+            /* Adiciona uma transição suave para todas as propriedades que mudarem */
+            transition: all 0.2s ease;
+            /* Cor de fundo padrão dos botões */
+            background-color: #f0f0f0;
+        }
+
+        button:hover {
+            /* Cor de fundo mais escura ao passar o mouse */
+            background-color: #e0e0e0;
+            /* Move o botão um pouco para cima ao passar o mouse, dando um efeito de "levantar" */
+            transform: translateY(-2px);
+        }
+
+        button.operator {
+            /* Cor de fundo laranja para os botões de operador */
+            background-color: #ff9800;
+            /* Texto branco para os botões de operador */
+            color: white;
+        }
+
+        button.operator:hover {
+            /* Cor de fundo laranja mais escura ao passar o mouse nos operadores */
+            background-color: #f57c00;
+        }
+
+        button.equal {
+            /* Cor de fundo verde para o botão de igual */
+            background-color: #4caf50;
+            /* Texto branco para o botão de igual */
+            color: white;
+            /* Faz o botão de igual ocupar duas colunas da grade */
+            grid-column: span 2;
+        }
+
+        button.equal:hover {
+            /* Cor de fundo verde mais escura ao passar o mouse no botão de igual */
+            background-color: #388e3c;
+        }
+
+        button.clear {
+            /* Cor de fundo vermelha para o botão de limpar */
+            background-color: #f44336;
+            /* Texto branco para o botão de limpar */
+            color: white;
+        }
+
+        button.clear:hover {
+            /* Cor de fundo vermelha mais escura ao passar o mouse no botão de limpar */
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <input type="text" id="display" value="0" readonly>
+        <div class="buttons">
+            <button onclick="clearDisplay()" class="clear">C</button>
+            <button onclick="changeSign()">+/-</button>
+            <button onclick="appendOperator('%')" class="operator">%</button>
+            <button onclick="appendOperator('/')" class="operator">÷</button>
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button onclick="appendOperator('*')" class="operator">×</button>
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button onclick="appendOperator('-')" class="operator">-</button>
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button onclick="appendOperator('+')" class="operator">+</button>
+            <button onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+            <button onclick="appendDecimal()">.</button>
+            <button onclick="calculate()" class="equal">=</button>
+            </div>
+    </div>
+
+    <script>
+        // Seção para o código JavaScript que controla a lógica da calculadora
+        // Obtém o elemento HTML com o id 'display' e armazena na constante 'display'.
+        const display = document.getElementById('display');
+        // Variável para armazenar o número atualmente digitado ou o resultado. Inicializada com '0'.
+        let currentInput = '0';
+        // Variável para armazenar o primeiro operando da operação. Inicializada como nulo.
+        let storedValue = null;
+        // Variável para armazenar o operador (+, -, *, /, %) que foi selecionado. Inicializada como nulo.
+        let activeOperator = null;
+        // Variável booleana para indicar se o display deve ser resetado ao digitar o próximo número.
+        let shouldResetInput = false;
+
+        // Função para atualizar o valor exibido no campo de texto (display).
+        function updateDisplay() {
+            // Define o valor do campo de texto para o valor da variável 'currentInput'.
+            display.value = currentInput;
+        }
+
+        // Função chamada quando um botão de número é clicado. 'number' é o dígito do botão.
+        function appendNumber(number) {
+            // Se o display está mostrando '0' ou se uma operação acabou de ser realizada,
+            // o novo número substitui o valor atual.
+            if (currentInput === '0' || shouldResetInput) {
+                currentInput = number;
+                // Reseta a flag, pois um novo número foi digitado.
+                shouldResetInput = false;
+            } else {
+                // Caso contrário, o novo número é adicionado ao final do número atual.
+                currentInput += number;
+            }
+            // Atualiza o display com o novo número.
+            updateDisplay();
+        }
+
+        // Função chamada quando o botão de ponto decimal é clicado.
+        function appendDecimal() {
+            // Se uma operação acabou de acontecer, começa um novo número com '0.'.
+            if (shouldResetInput) {
+                currentInput = '0.';
+                shouldResetInput = false;
+                updateDisplay();
+                // Sai da função para evitar adicionar outro ponto.
+                return;
+            }
+
+            // Se o número atual não contém um ponto decimal, adiciona um.
+            if (!currentInput.includes('.')) {
+                currentInput += '.';
+                updateDisplay();
+            }
+            // Se já houver um ponto, nada acontece para evitar múltiplos pontos decimais.
+        }
+
+        // Função chamada quando um botão de operador (+, -, *, /, %) é clicado. 'op' é o operador.
+        function appendOperator(op) {
+            // Se já houver um operador ativo e não for a hora de resetar o input,
+            // calcula o resultado da operação pendente antes de prosseguir.
+            if (activeOperator && !shouldResetInput) {
+                calculate();
+            }
+
+            // Armazena o valor atual do display como o primeiro operando (convertido para número).
+            storedValue = parseFloat(currentInput);
+            // Define o operador ativo para o operador clicado.
+            activeOperator = op;
+            // Indica que o próximo número digitado deve resetar o display.
+            shouldResetInput = true;
+        }
+
+        // Função chamada quando o botão 'C' (Clear) é clicado.
+        function clearDisplay() {
+            // Reseta o número atual para '0'.
+            currentInput = '0';
+            // Limpa o primeiro operando armazenado.
+            storedValue = null;
+            // Limpa o operador ativo.
+            activeOperator = null;
+            // Atualiza o display para '0'.
+            updateDisplay();
+        }
+
+        // Função chamada quando o botão '+/-' (Mudar Sinal) é clicado.
+        function changeSign() {
+            // Converte o número atual para um float, multiplica por -1 para inverter o sinal,
+            // e depois converte de volta para uma string para exibir.
+            currentInput = (parseFloat(currentInput) * -1).toString();
+            // Atualiza o display com o novo sinal.
+            updateDisplay();
+        }
+
+        // Função chamada quando o botão '=' (Calcular) é clicado.
+        function calculate() {
+            // Se não houver um operador ativo ou um valor armazenado, nada acontece.
+            if (activeOperator === null || storedValue === null) return;
+
+            // Converte o valor atual do display para um número (segundo operando).
+            const currentValue = parseFloat(currentInput);
+            // Variável para armazenar o resultado da operação.
+            let result;
+
+            // Estrutura condicional para executar a operação com base no operador ativo.
+            switch (activeOperator) {
+                case '+':
+                    result = storedValue + currentValue;
+                    break;
+                case '-':
+                    result = storedValue - currentValue;
+                    break;
+                case '*':
+                    result = storedValue * currentValue;
+                    break;
+                case '/':
+                    // Verifica se o divisor é zero para evitar erro de divisão por zero.
+                    if (currentValue === 0) {
+                        result = 'Erro: Div/0';
+                    } else {
+                        result = storedValue / currentValue;
+                    }
+                    break;
+                case '%':
+                    result = storedValue * (currentValue / 100);
+                    break;
+                default:
+                    // Se o operador não for reconhecido, sai da função.
+                    return;
+            }
+
+            // Formata o resultado para evitar decimais longos
+            if (typeof result === 'number') {
+                // Arredonda o resultado para 8 casas decimais e converte para string.
+                result = parseFloat(result.toFixed(8)).toString();
+                // Remove zeros desnecessários após o decimal
+                if (result.includes('.')) {
+                    // Expressão regular para remover zeros à direita após o ponto decimal (se houver).
+                    result = result.replace(/\.?0+$/, '');
+                }
+            }
+
+            // Define o resultado como o novo valor do display (convertido para string).
+            currentInput = result.toString();
+            // Reseta o operador ativo, pois a operação foi concluída.
+            activeOperator = null;
+            // Indica que o próximo número digitado deve resetar o display para um novo cálculo.
+            shouldResetInput = true;
+            // Atualiza o display com o resultado.
+            updateDisplay();
+        }
+
+        // Chama a função para exibir o valor inicial ('0') no carregamento da página.
+        updateDisplay();
+    </script>
+</body>
+</html>
